@@ -96,7 +96,7 @@ cogito-agent 最初依履歷整理，後續已用公開 README、安全模型與
 2026-11-11 把卡片的 CSS 終端機預留視覺換成專案的展示影片，內容依該專案 repo 的現況（`docs/architecture.md` 的限制、`docs/demo-video-script.md`）：
 
 - 卡片封面 `public/assets/payment-authority/town.jpg` 與 8 秒的 `town-preview.mp4`：城鎮全景，來自同一次拍攝；預覽的載入與暫停規則同 Pixel Office。
-- 詳情可選 90 秒精簡版或 3 分鐘完整版（`demo-90s.mp4`、`demo-180s.mp4`，保留原檔，沒有音軌），手動播放；海報取第 47 秒與第 142 秒。
+- 詳情可選 90 秒精簡版或 3 分鐘完整版（`demo-90s.mp4`、`demo-180s.mp4`，保留原檔，沒有音軌），手動播放；海報取第 47 秒與第 142 秒。11/28 換上新剪輯：開場的「三種怕」字卡換成沒有授權層的對照組（兩張帳單字卡），其餘畫面同 11/19。
 - 2026-11-19 依該專案的現況重拍主片（街景：書店招牌、建築連成一排、南側支路、店門口的桌椅與攤車、電話亭），六個檔案同名換新：封面取觀眾畫面第 6.5 秒、預覽從第 13.75 秒起 8 秒（960×540），海報同樣取第 47 秒與第 142 秒。
 - 影片各段自帶標示（示意動畫、Base Sepolia 實跑、模擬、Didit 沙盒）；作品說明與 `credits.html#payment-authority` 寫明哪些是自動產生的示意、哪些是測試網實錄，以及 eKYC 是沙盒。
 - 保留 LimeZu 署名；Didit 的頁面只作為「接了哪個沙盒」的說明，不代表合作。2026-11-13 專案以 MIT 公開在 <https://github.com/SIMPLYBOYS/agent-payment-authority>，作品卡補上 Source code 連結；沒有線上 Demo，Demo 連結仍然空白。

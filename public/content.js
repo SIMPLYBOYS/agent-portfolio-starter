@@ -69,7 +69,7 @@ export const projects = [
     artLabel: 'SIMULATION / 示意動畫',
     mediaCredit: { href: '/credits.html#payment-authority', label: 'Pixel art：LimeZu · 示意動畫與實錄片段說明 ↗' },
     media: [
-      { label: '精簡版 · 90 秒', video: '/assets/payment-authority/demo-90s.mp4', poster: '/assets/payment-authority/demo-90s-poster.jpg', loop: false, note: '預錄影片，非本站即時執行。標示「示意動畫」的畫面由腳本自動產生（fake Agent、本機測試鏈、虛擬驗證器）；標示「Base Sepolia 實跑」的片段與 checker 的輸出來自 2026/11/6 的測試網場次。身分驗證的畫面是 Didit 的沙盒，沒有驗證真人。字幕是旁白稿（中文與英文），沒有音軌。' },
+      { label: '精簡版 · 90 秒', video: '/assets/payment-authority/demo-90s.mp4', poster: '/assets/payment-authority/demo-90s-poster.jpg', loop: false, note: '預錄影片，非本站即時執行。開場的帳單是沒有授權層時的對照（示意，不是產品畫面）；標示「示意動畫」的畫面由腳本自動產生（fake Agent、本機測試鏈、虛擬驗證器）；標示「Base Sepolia 實跑」的片段與 checker 的輸出來自 2026/11/6 的測試網場次。身分驗證的畫面是 Didit 的沙盒，沒有驗證真人。字幕是旁白稿（中文與英文），沒有音軌。' },
       { label: '完整版 · 3 分鐘', video: '/assets/payment-authority/demo-180s.mp4', poster: '/assets/payment-authority/demo-180s-poster.jpg', loop: false, note: '同一批素材的完整版：多了誰握有什麼權力、被誘導的 Agent（模擬）、書店的本人核准實錄與照實說的限制。標示與精簡版相同；沒有音軌。' },
     ],
     description: '讓 Agent 提出採購需求，由獨立的授權與簽章服務決定每筆付款能否執行，每一筆都留下第三方可以重算的證據。',
