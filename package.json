@@ -7,7 +7,7 @@
   "scripts": {
     "dev": "node server.mjs",
     "start": "node server.mjs",
-    "check": "node --check server.mjs && node --check public/app.js && node --check public/project-media.js && node --check public/content.js && node --check public/modules.js && node --check public/cinema.js && node --check public/ukiyoe.js && node --check public/films.js && node --check public/film-queue.js && node --test film-queue.test.mjs"
+    "check": "node --check server.mjs && node --check public/app.js && node --check public/project-media.js && node --check public/content.js && node --check public/modules.js && node --check public/facets.js && node --check public/flow.js && node --check public/pages.js && node --check public/cinema.js && node --check public/ukiyoe.js && node --check public/films.js && node --check public/film-queue.js && node --test film-queue.test.mjs"
   },
   "engines": { "node": ">=22.9" }
 }

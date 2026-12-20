@@ -4,7 +4,7 @@
 
 Aaron Chou 的作品集：先看 AI Agent 系統與後端工程，浮世繪遊戲放在後段當個人創作。
 
-2026-12-20 改版：原本首頁是浮世繪影片，容易讓人以為是藝術工作者。現在的順序是工程定位與系統圖、八個系統模組、完整案例、關於與經歷、決策原則、浮世繪、聯絡。工程區用淺色與普魯士藍，浮世繪區保留原本的墨色與暖金。影片式入口的構想來自 [Kaori 的作品集](https://portfolio.kaori-dododo.com/)，沒有複製對方的人物、影片或圖片。
+2026-12-20 改版：原本首頁是浮世繪影片，容易讓人以為是藝術工作者。現在的順序是工程定位與系統圖、專業範圍、四個主力面向的翻頁、完整案例、關於與經歷、決策原則、浮世繪、聯絡。工程區用淺色與普魯士藍，浮世繪區保留原本的墨色與暖金。影片式入口的構想來自 [Kaori 的作品集](https://portfolio.kaori-dododo.com/)，沒有複製對方的人物、影片或圖片。
 
 ## 本機啟動
 
@@ -21,7 +21,9 @@ npm run dev
 
 ## 已有功能
 
-- 首頁系統圖：cogito-agent 的一個回合，藍框連到對應的模組。
+- 首頁系統圖：cogito-agent 的一個回合，資料沿著線流動並逐步說明，藍框連到對應的模組。
+- 專業範圍：六個面向 × 依時間排列的公司，點一列開啟深度視窗。`#facet-web3`、`#module-policy` 這類網址可以直接分享。
+- 四個主力面向以捲動翻頁，每頁一張會動的架構圖。不攔截滾輪；畫面放不下或系統設定減少動態時，改成上下排列、圖不動。
 - 八個系統模組（`public/modules.js`）：問題、設計、證據、限制與程式碼連結。還沒做的標「規劃中」。
 - 浮世繪區：10 支靜音影片隨機播放，捲到才載入，另有完整影像觀看視窗。
 - cogito-agent、Agent Payment Authority、Pixel Office、immerse 與五款浮世繪遊戲，共九張作品卡。
@@ -38,14 +40,18 @@ npm run dev
 | 檔案 | 用途 |
 | --- | --- |
 | `public/content.js` | 個人名稱、聯絡方式、作品內容、Demo／GitHub／案例連結、首頁影片 |
+| `public/facets.js` | 六個面向：說明、架構圖、動畫劇本、各公司的實作項目；公司經歷要對得回履歷 |
+| `public/flow.js` | 架構圖繪製與資料流動畫、暫停 |
+| `public/pages.js` | 捲動翻頁 |
+| `public/facets.css` | 專業範圍、翻頁與深度視窗的版面 |
 | `public/modules.js` | 八個系統模組；數字要對得回 cogito-agent 的 `docs/eval-results.md` |
 | `public/engineering.css` | 工程區的配色、字體、系統圖與模組版面；浮世繪區與對話框在這裡還原深色 |
 | `public/ukiyoe.js` | 五款浮世繪遊戲介紹、封面、公開遊玩／GitHub／README 入口 |
 | `public/index.html` | 首頁與關於文案、頁面結構、SEO description |
 | `public/styles.css` | 色彩、排版、CSS 場景、響應式與動畫 |
 | `public/cinema.css` | 電影式首頁、浮世繪系列、改版色彩與手機版調整 |
-| `public/career.css` | 履歷區塊、職涯列表、技術能力與導覽列的手機版調整 |
-| `public/app.js` | 模組與作品卡、系統圖連結展開模組、案例視窗、聯絡連結 |
+| `public/career.css` | 履歷區塊、職涯列表與導覽列的手機版調整 |
+| `public/app.js` | 專業範圍、翻頁內容、深度視窗與網址、作品卡、案例視窗、聯絡連結 |
 | `public/project-media.js` | 作品卡片預覽、詳情影片／截圖切換、各專案來源標示、播放清理與失敗提示 |
 | `public/cinema.js` | 影片播放、完整觀看、暫停與失敗備援 |
 | `public/films.js` | 10 組片頭影片、海報、名稱與來源／重繪差異的清單 |
@@ -131,9 +137,9 @@ cogito-agent 最初依履歷整理，後續已用公開 README、安全模型與
 npm run check
 ```
 
-`check` 檢查 JavaScript 語法與影片佇列，不代表完整瀏覽器測試。人工驗收：桌機／手機、系統圖連結、模組展開、九張作品詳情、履歷連結、職涯展開、Escape 關閉、Tab 焦點、暫停與完整觀看、減少動畫模式。
+`check` 檢查 JavaScript 語法與影片佇列，不代表完整瀏覽器測試。人工驗收：桌機／手機、系統圖連結、六個面向的深度視窗、翻頁與暫停動畫、九張作品詳情、履歷連結、職涯展開、Escape 關閉、Tab 焦點、暫停與完整觀看、減少動畫模式。
 
-另附 `browser-check.mjs`。若開發環境已有 Playwright 與 Chromium，先啟動預覽，再執行 `node browser-check.mjs`。此工具不是網站執行依賴；會測試系統圖連結、模組、對話框、焦點、影片播放／暫停、減少動畫不請求影片、影片故障備援、360～1440px 橫向溢出、HTTP byte ranges、靜態路由及 `.env` 不被提供。截圖預設輸出至 `/tmp`，可用 `SHOT_DIR` 改位置：`/tmp/agent-portfolio-intro.png`、`/tmp/agent-portfolio-cinema-hero.png`、`/tmp/agent-portfolio-desktop.png` 與 `/tmp/agent-portfolio-mobile.png`。未替五個外部遊戲做全關卡驗收，也不以 Chromium 測試代表實機 iOS Safari 已驗證。
+另附 `browser-check.mjs`。若開發環境已有 Playwright 與 Chromium，先啟動預覽，再執行 `node browser-check.mjs`。此工具不是網站執行依賴；會測試專業範圍、資料流動畫、翻頁、深度連結、對話框、焦點、影片播放／暫停、減少動畫不請求影片、影片故障備援、360～1440px 橫向溢出、HTTP byte ranges、靜態路由及 `.env` 不被提供。截圖預設輸出至 `/tmp`，可用 `SHOT_DIR` 改位置：`/tmp/agent-portfolio-intro.png`、`/tmp/agent-portfolio-cinema-hero.png`、`/tmp/agent-portfolio-desktop.png` 與 `/tmp/agent-portfolio-mobile.png`。未替五個外部遊戲做全關卡驗收，也不以 Chromium 測試代表實機 iOS Safari 已驗證。
 
 部署時只發布 `public/`，不需要 build。可使用支援靜態目錄的託管服務；本站使用 `/styles.css` 等根路徑，預設部署於網域根目錄。若放在 `/portfolio/` 子路徑，需同步調整 HTML 資源路徑及內容中的根相對連結。
 

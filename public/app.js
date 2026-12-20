@@ -1,5 +1,7 @@
 import { profile, projects } from './content.js';
-import { modules } from './modules.js';
+import { employers, facets } from './facets.js';
+import { createFlow, drawDiagram, syncFlows } from './flow.js';
+import { setupPages } from './pages.js';
 import { setupCinema } from './cinema.js';
 import { attachPreview, renderProjectMedia, renderProjectGallery, stopProjectMedia } from './project-media.js';
 
@@ -72,38 +74,133 @@ function renderProjects(grid, selected) {
   }));
 }
 
-function renderModules() {
-  $('#module-list').replaceChildren(...modules.map((module, index) => {
-    const item = create('details', module.planned ? 'module planned' : 'module');
-    item.id = `module-${module.id}`;
-    item.open = index === 0;
-    const summary = create('summary');
-    const name = create('div');
-    name.append(create('h3', '', module.title), create('p', 'module-problem', module.problem));
-    const key = create('div', 'module-key', module.key);
-    key.append(create('small', '', module.keyNote));
-    summary.append(name, key);
-    const body = create('div', 'module-body');
-    for (const [label, text] of [[module.planned ? '計畫' : '設計', module.design], ['證據', module.evidence], ['限制', module.limits]]) {
-      const field = create('div');
-      field.append(create('h4', '', label), create('p', '', text));
-      body.append(field);
-    }
-    const code = create('div', 'module-code');
-    for (const link of module.links) addLink(code, link.label, link.href);
-    body.append(code);
-    item.append(summary, body);
-    return item;
+function renderRange() {
+  const head = create('div', 'range-head');
+  head.setAttribute('aria-hidden', 'true');
+  head.append(create('span'), ...employers.map(([name, years]) => {
+    const column = create('span', '', name);
+    const [from, to] = years.split('–');
+    const period = create('small', '', from);
+    if (to) period.append(create('span', 'range-to', `–${to}`));
+    column.append(period);
+    return column;
+  }));
+  $('#range-chart').replaceChildren(head, ...facets.map((facet) => {
+    const row = create('a', facet.core ? 'range-row core' : 'range-row');
+    row.href = `#facet-${facet.id}`;
+    const name = create('span', 'range-name');
+    name.append(create('b', '', facet.title), create('small', '', facet.claim), create('span', 'visually-hidden', `，做過的地方：${facet.at.join('、')}`));
+    row.append(name, ...employers.map(([employer]) => {
+      const cell = create('i', facet.at.includes(employer) ? 'done' : '');
+      cell.setAttribute('aria-hidden', 'true');
+      return cell;
+    }));
+    return row;
   }));
 }
 
-// 系統圖的連結指到 <details>；瀏覽器不會自己展開它，模組又是 JS 產生的，所以這裡補展開和捲動。
-function openLinkedModule() {
-  const target = location.hash.startsWith('#module-') && document.getElementById(location.hash.slice(1));
-  if (!target) return;
-  target.open = true;
-  target.scrollIntoView();
+function renderPages() {
+  const container = $('#pages');
+  const core = facets.filter((facet) => facet.core);
+  const nav = create('div', 'pages-nav');
+  nav.append(...core.map((facet) => Object.assign(create('button', '', facet.title), { type: 'button' })));
+  const stage = create('div', 'pages-stage');
+  stage.append(nav, ...core.map((facet, index) => {
+    const page = create('article', 'page');
+    page.style.zIndex = core.length - index;
+    const inner = create('div', 'page-inner');
+    const copy = create('div', 'page-copy');
+    const points = create('ul');
+    points.append(...facet.points.map((point) => create('li', '', point)));
+    const more = create('a', 'button', `看 ${facet.items.length} 項細節`);
+    more.href = `#facet-${facet.id}`;
+    more.setAttribute('aria-label', `看${facet.title}的 ${facet.items.length} 項細節`);
+    const headline = create('h3');
+    headline.append(...facet.headline.split(/(?<=，)/).map((phrase) => create('span', '', phrase)));
+    copy.append(headline, create('p', '', facet.lead), points, more);
+    const figure = create('figure', 'flow');
+    const caption = create('figcaption');
+    const toggle = create('button', 'flow-toggle');
+    toggle.type = 'button';
+    toggle.dataset.flowToggle = '';
+    caption.append(create('p', 'flow-note', facet.steps[0].note), toggle);
+    figure.append(drawDiagram(facet.diagram), caption);
+    inner.append(copy, figure);
+    page.append(inner);
+    createFlow(figure, facet.steps);
+    return page;
+  }));
+  container.replaceChildren(stage);
+  setupPages(container);
 }
+
+function renderItem(item) {
+  const details = create('details', item.planned ? 'module planned' : 'module');
+  details.id = `module-${item.id}`;
+  const summary = create('summary');
+  const name = create('div');
+  name.append(create('h3', '', item.title), create('p', 'module-problem', item.problem), create('p', 'module-where', item.where || 'cogito-agent，開源專案'));
+  const key = create('div', 'module-key', item.key);
+  key.append(create('small', '', item.keyNote));
+  summary.append(name, key);
+  const body = create('div', 'module-body');
+  for (const [label, text] of item.fields || [[item.planned ? '計畫' : '設計', item.design], ['證據', item.evidence], ['限制', item.limits]]) {
+    const field = create('div');
+    field.append(create('h4', '', label), create('p', '', text));
+    body.append(field);
+  }
+  if (item.links) {
+    const code = create('div', 'module-code');
+    for (const link of item.links) addLink(code, link.label, link.href);
+    body.append(code);
+  }
+  details.append(summary, body);
+  return details;
+}
+
+// 深度視窗由網址決定：#facet-<面向> 開一個面向，#module-<項目> 開到那一項，所以每一項都能直接分享。
+const facetDialog = $('#facet-dialog');
+let facetFocus;
+let shownFacet;
+function route() {
+  const [, kind, id] = /^#(facet|module)-(.+)$/.exec(location.hash) || [];
+  const facet = kind && facets.find((item) => (kind === 'facet' ? item.id === id : item.items.some((entry) => entry.id === id)));
+  if (!facet) { if (facetDialog.open) facetDialog.close(); return; }
+  if (facet !== shownFacet) {
+    shownFacet = facet;
+    $('#facet-title').textContent = facet.title;
+    $('#facet-lead').textContent = facet.lead;
+    $('#facet-stack').textContent = `用過的技術：${facet.stack}`;
+    $('#facet-items').replaceChildren(...facet.items.map(renderItem));
+    $('#facet-items').firstElementChild.open = kind === 'facet';
+    $('#facet-tabs').replaceChildren(...facets.map((item) => {
+      const tab = create('a', '', item.title);
+      tab.href = `#facet-${item.id}`;
+      if (item === facet) tab.setAttribute('aria-current', 'true');
+      return tab;
+    }));
+  }
+  if (!facetDialog.open) {
+    facetFocus = document.activeElement;
+    facetDialog.showModal();
+    document.body.classList.add('dialog-open');
+    document.dispatchEvent(new Event('dialogchange'));
+  }
+  if (kind === 'facet') { facetDialog.scrollTop = 0; $('#facet-tabs [aria-current]').focus({ preventScroll: true }); return; }
+  const target = document.getElementById(`module-${id}`);
+  target.open = true;
+  target.scrollIntoView({ block: 'start' });
+  target.querySelector('summary').focus({ preventScroll: true });
+}
+$('.facet-close').addEventListener('click', () => facetDialog.close());
+facetDialog.addEventListener('click', (event) => { if (event.target === facetDialog) facetDialog.close(); });
+facetDialog.addEventListener('close', () => {
+  shownFacet = undefined;
+  if (/^#(facet|module)-/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search);
+  document.body.classList.remove('dialog-open');
+  document.dispatchEvent(new Event('dialogchange'));
+  if (facetFocus?.isConnected) facetFocus.focus({ preventScroll: true });
+});
 
 const dialog = $('#project-dialog');
 let previousFocus;
@@ -176,9 +273,22 @@ $('#contact-placeholder').hidden = contacts.childElementCount > 0;
 
 renderProjects($('#project-grid'), projects.filter((project) => project.category !== 'ukiyoe'));
 renderProjects($('#ukiyoe-grid'), projects.filter((project) => project.category === 'ukiyoe'));
-renderModules();
-openLinkedModule();
-addEventListener('hashchange', openLinkedModule);
-// 網址沒變時不會觸發 hashchange：收合後再點同一個框也要能打開。
-$('.system-map').addEventListener('click', () => setTimeout(openLinkedModule));
+renderRange();
+renderPages();
+createFlow($('#hero-flow'), [
+  { go: ['in'], at: ['bound'], note: '每個回合開始前，先檢查回合數和花費。' },
+  { go: ['ctx'], at: ['memory'], note: '沒超過上限，才組裝這一輪要給模型的內容。' },
+  { go: ['gen'], at: ['model'], note: '模型決定下一步：直接回覆，或呼叫工具。' },
+  { go: ['call'], at: ['policy'], note: '要用工具，先過政策守衛。' },
+  { go: ['run'], at: ['tools'], note: '放行後才執行，檔案和指令都有邊界。' },
+  { go: ['obs'], at: ['observe'], note: '結果寫回去，進入下一回合。' },
+  { go: [['next', 'ctx', 'gen']], at: ['model'], note: '再走一輪。' },
+  { go: ['call'], at: ['policy'], tone: 'bad', note: '這次想執行危險指令，政策拒絕。' },
+  { go: ['deny'], at: ['stop'], tone: 'bad', note: '留下紀錄，任務終止。', hold: 2200 },
+  { go: ['in'], at: ['bound'], note: '另一個任務，一直做不完。' },
+  { go: ['fuse'], at: ['stop'], tone: 'bad', note: '超過 40 回合或 US$1，直接停止。', hold: 2200 },
+]);
+syncFlows();
+route();
+addEventListener('hashchange', route);
 setupCinema({ films: profile.introFilms.filter((film) => safeURL(film.video) && safeURL(film.poster)) });

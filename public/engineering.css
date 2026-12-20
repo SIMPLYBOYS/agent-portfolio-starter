@@ -40,23 +40,22 @@ h2 { font-family: var(--sans); font-weight: 600; font-size: clamp(28px, 3vw, 42p
 .facts dt { font-size: 13px; line-height: 1.75; color: var(--muted); }
 
 /* 系統圖 */
-.system-map { margin: 0; }
-.system-map svg { display: block; width: 100%; height: auto; overflow: visible; }
+.flow { margin: 0; }
+.flow svg { display: block; width: 100%; height: auto; overflow: visible; }
 .system-map figcaption { margin-top: 12px; font-size: 13px; color: var(--muted); }
-.system-map rect { fill: #fff; stroke: #8fa3af; stroke-width: 1.4; rx: 5px; }
+.flow rect { fill: #fff; stroke: #8fa3af; stroke-width: 1.4; rx: 5px; }
 .system-map a rect { stroke: var(--gold); }
 .system-map a:hover rect, .system-map a:focus-visible rect { fill: var(--tint); stroke-width: 2.4; }
 .system-map a:focus-visible { outline: none; }
-.system-map .stop rect { stroke: var(--stop); }
-.system-map text { font-family: var(--sans); fill: var(--paper); text-anchor: middle; }
-.system-map .node { font-size: 18px; font-weight: 600; }
-.system-map .sub { font-size: 13px; fill: var(--muted); }
-.system-map .edge { font-size: 13px; fill: var(--muted); text-anchor: start; }
-.system-map path { fill: none; stroke: #5d7480; stroke-width: 1.6; }
-.system-map path.halt { stroke: var(--stop); stroke-dasharray: 5 4; }
+.flow .stop rect { stroke: var(--stop); }
+.flow text { font-family: var(--sans); fill: var(--paper); text-anchor: middle; }
+.flow .node { font-size: 18px; font-weight: 600; }
+.flow .sub { font-size: 13px; fill: var(--muted); }
+.flow .edge { font-size: 13px; fill: var(--muted); text-anchor: start; }
+.flow path { fill: none; stroke: #5d7480; stroke-width: 1.6; }
+.flow path.halt { stroke: var(--stop); stroke-dasharray: 5 4; }
 
 /* 模組 */
-.modules { background: #fff; border-top: 1px solid var(--line); margin-top: 72px; }
 .module { border-top: 1px solid var(--line); }
 .module:last-child { border-bottom: 1px solid var(--line); }
 .module summary { display: grid; grid-template-columns: minmax(0, 1fr) 270px 20px; gap: 32px; align-items: center; padding: 24px 0; cursor: pointer; list-style: none; }
@@ -104,9 +103,6 @@ h2 { font-family: var(--sans); font-weight: 600; font-size: clamp(28px, 3vw, 42p
 .career-entry p + p { margin-top: 10px; }
 .career-tech span { font-size: 12px; color: var(--muted); }
 .career summary, .career-source, .education-note { font-size: 14px; }
-.expertise > h3 { font: 600 24px/1.4 var(--sans); }
-.expertise-grid h4 { font-size: 16px; font-weight: 600; }
-.expertise-grid p { font-size: 15px; }
 .principles { background: #fff; border-top: 1px solid var(--line); }
 .principles h2 { font-size: clamp(28px, 3vw, 42px); }
 .principle-grid { margin-top: 36px; }
@@ -140,12 +136,7 @@ footer > span, footer > a:last-child, footer .credits-link { font-size: 13px; le
   .facts div, .facts div:first-child { padding: 18px 0; border-left: 0; border-top: 1px solid var(--line); }
   .facts div:first-child { border-top: 0; }
   .project-grid { grid-template-columns: minmax(0, 1fr); }
-  .system-map .sub { display: none; }
-  .system-map .node:has(+ .sub) { transform: translateY(12px); }
-  .system-map .node { font-size: 27px; }
-  .system-map .edge { font-size: 21px; }
   .system-map figcaption { font-size: 14px; }
-  .modules { margin-top: 48px; }
   .module summary { grid-template-columns: minmax(0, 1fr) 20px; gap: 10px 14px; }
   .module summary::after { grid-column: 2; grid-row: 1; }
   .module-key { grid-column: 1 / -1; font-size: 16px; }

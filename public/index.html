@@ -4,20 +4,21 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f6f8f8">
-  <meta name="description" content="Aaron Chou，資深軟體工程師，17 年以上經驗，專注 AI Agent 系統與分散式後端。這裡拆解 Agent 系統的權限、沙箱、記憶、觀測與評測，附程式碼、實測數據和限制。">
+  <meta name="description" content="Aaron Chou，資深軟體工程師，17 年以上經驗，專注 AI Agent 系統與分散式後端。六個專業面向，從 Agent 系統、後端資料、雲端維運到區塊鏈付款，每一項都寫明做法、證據和限制。">
   <title>Aaron Chou — AI Agent 系統與後端工程</title>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/styles.css">
   <link rel="stylesheet" href="/cinema.css">
   <link rel="stylesheet" href="/career.css">
   <link rel="stylesheet" href="/engineering.css">
+  <link rel="stylesheet" href="/facets.css">
   <script type="module" src="/app.js"></script>
 </head>
 <body>
-  <a class="skip-link" href="#modules">跳至系統模組</a>
+  <a class="skip-link" href="#range">跳至專業範圍</a>
   <header class="site-header" id="top">
     <a class="brand" href="#top" aria-label="Aaron Chou 首頁">Aaron Chou</a>
-    <nav aria-label="主要導覽"><a href="#modules">系統模組</a><a href="#works">案例</a><a href="#career">經歷</a><a data-resume-link href="https://simplyboys.github.io/resume/" target="_blank" rel="noopener noreferrer">履歷 ↗</a><a class="nav-contact" href="#contact">聯絡</a></nav>
+    <nav aria-label="主要導覽"><a href="#range">專業範圍</a><a href="#works">案例</a><a href="#career">經歷</a><a data-resume-link href="https://simplyboys.github.io/resume/" target="_blank" rel="noopener noreferrer">履歷 ↗</a><a class="nav-contact" href="#contact">聯絡</a></nav>
   </header>
   <main>
     <section class="intro" aria-labelledby="intro-title">
@@ -25,33 +26,33 @@
         <p class="intro-role" data-profile-role>Senior Software Engineer — AI Agent Systems &amp; Distributed Backend</p>
         <h1 id="intro-title">讓 Agent 做事，<br>讓程式碼把關。</h1>
         <p class="intro-lead">我做多 Agent 平台、後端與資料管線，有 17 年以上軟體工程經驗。我在意的是 Agent 出錯時停得下來、查得到原因，花費也算得清楚。</p>
-        <div class="intro-actions"><a class="button" href="#modules">看系統模組</a><a class="text-link" href="#career">工作經歷</a></div>
+        <div class="intro-actions"><a class="button" href="#range">看專業範圍</a><a class="text-link" href="#career">工作經歷</a></div>
       </div>
-      <figure class="system-map">
+      <figure class="system-map flow" id="hero-flow">
         <svg viewBox="0 0 660 430" role="group" aria-label="cogito-agent 的一個回合：邊界檢查、組裝上下文、模型生成、政策守衛、工具執行、寫回觀察，再回到邊界檢查">
           <defs>
             <marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8Z" style="fill:#5d7480;stroke:none"/></marker>
             <marker id="arrow-stop" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8Z" style="fill:#a63a2b;stroke:none"/></marker>
           </defs>
           <g>
-            <path d="M120 48V88" marker-end="url(#arrow)"/><path d="M200 126H248" marker-end="url(#arrow)"/><path d="M410 126H458" marker-end="url(#arrow)"/>
-            <path d="M540 88V50" marker-end="url(#arrow)"/><path d="M540 164V228" marker-end="url(#arrow)"/><path d="M460 266H412" marker-end="url(#arrow)"/>
-            <path d="M250 266H202" marker-end="url(#arrow)"/><path d="M120 228V166" marker-end="url(#arrow)"/>
+            <path data-edge="in" d="M120 48V88" marker-end="url(#arrow)"/><path data-edge="ctx" d="M200 126H248" marker-end="url(#arrow)"/><path data-edge="gen" d="M410 126H458" marker-end="url(#arrow)"/>
+            <path data-edge="out" d="M540 88V50" marker-end="url(#arrow)"/><path data-edge="call" d="M540 164V228" marker-end="url(#arrow)"/><path data-edge="run" d="M460 266H412" marker-end="url(#arrow)"/>
+            <path data-edge="obs" d="M250 266H202" marker-end="url(#arrow)"/><path data-edge="next" d="M120 228V166" marker-end="url(#arrow)"/>
           </g>
-          <path class="halt" d="M120 304V366" marker-end="url(#arrow-stop)"/><path class="halt" d="M40 126H14V391H38" marker-end="url(#arrow-stop)"/>
-          <g><rect x="40" y="4" width="160" height="44"/><text class="node" x="120" y="32">任務進入</text></g>
-          <g><rect x="460" y="4" width="160" height="44"/><text class="node" x="540" y="32">交付回覆</text></g>
-          <a href="#module-loop"><rect x="40" y="90" width="160" height="74"/><text class="node" x="120" y="124">邊界檢查</text><text class="sub" x="120" y="147">回合、成本、/stop</text></a>
-          <a href="#module-memory"><rect x="250" y="90" width="160" height="74"/><text class="node" x="330" y="124">組裝上下文</text><text class="sub" x="330" y="147">記憶、窗口、壓縮</text></a>
-          <g><rect x="460" y="90" width="160" height="74"/><text class="node" x="540" y="124">模型生成</text><text class="sub" x="540" y="147">Claude／OpenAI 相容</text></g>
-          <a href="#module-policy"><rect x="460" y="230" width="160" height="74"/><text class="node" x="540" y="264">政策守衛</text><text class="sub" x="540" y="287">Deny &gt; Ask &gt; Allow</text></a>
-          <a href="#module-tools"><rect x="250" y="230" width="160" height="74"/><text class="node" x="330" y="264">工具執行</text><text class="sub" x="330" y="287">路徑守衛、沙箱、MCP</text></a>
-          <g><rect x="40" y="230" width="160" height="74"/><text class="node" x="120" y="264">寫回觀察</text><text class="sub" x="120" y="287">結果、救援提示</text></g>
-          <g class="stop"><rect x="40" y="368" width="160" height="46"/><text class="node" x="120" y="397">任務終止</text></g>
+          <path class="halt" data-edge="deny" d="M120 304V366" marker-end="url(#arrow-stop)"/><path class="halt" data-edge="fuse" d="M40 126H14V391H38" marker-end="url(#arrow-stop)"/>
+          <g data-node="task"><rect x="40" y="4" width="160" height="44"/><text class="node" x="120" y="32">任務進入</text></g>
+          <g data-node="reply"><rect x="460" y="4" width="160" height="44"/><text class="node" x="540" y="32">交付回覆</text></g>
+          <a data-node="bound" href="#module-loop"><rect x="40" y="90" width="160" height="74"/><text class="node" x="120" y="124">邊界檢查</text><text class="sub" x="120" y="147">回合、成本、/stop</text></a>
+          <a data-node="memory" href="#module-memory"><rect x="250" y="90" width="160" height="74"/><text class="node" x="330" y="124">組裝上下文</text><text class="sub" x="330" y="147">記憶、窗口、壓縮</text></a>
+          <g data-node="model"><rect x="460" y="90" width="160" height="74"/><text class="node" x="540" y="124">模型生成</text><text class="sub" x="540" y="147">Claude／OpenAI 相容</text></g>
+          <a data-node="policy" href="#module-policy"><rect x="460" y="230" width="160" height="74"/><text class="node" x="540" y="264">政策守衛</text><text class="sub" x="540" y="287">Deny &gt; Ask &gt; Allow</text></a>
+          <a data-node="tools" href="#module-tools"><rect x="250" y="230" width="160" height="74"/><text class="node" x="330" y="264">工具執行</text><text class="sub" x="330" y="287">路徑守衛、沙箱、MCP</text></a>
+          <g data-node="observe"><rect x="40" y="230" width="160" height="74"/><text class="node" x="120" y="264">寫回觀察</text><text class="sub" x="120" y="287">結果、救援提示</text></g>
+          <g class="stop" data-node="stop"><rect x="40" y="368" width="160" height="46"/><text class="node" x="120" y="397">任務終止</text></g>
           <a href="#module-observability"><rect x="250" y="368" width="370" height="46"/><text class="node" x="435" y="397">每一步都記錄 trace 與花費</text></a>
           <text class="edge" x="130" y="202">下一回合</text><text class="edge" x="550" y="75">不需工具</text><text class="edge" x="550" y="202">工具呼叫</text><text class="edge" x="130" y="342">政策拒絕</text><text class="edge" x="22" y="202">熔斷</text>
         </svg>
-        <figcaption>cogito-agent 的一個回合。藍框可以點，會跳到對應的模組。</figcaption>
+        <figcaption><p class="flow-note">cogito-agent 的一個回合。</p><p>藍框可以點開，看那一塊的設計和程式碼。<button class="flow-toggle" type="button" data-flow-toggle hidden>暫停動畫</button></p></figcaption>
       </figure>
     </section>
     <dl class="facts">
@@ -59,11 +60,12 @@
       <div><dt>cogito-agent 載入技能後的任務通過數（Fisher p = 0.0248）</dt><dd>7/20 → 15/20</dd></div>
       <div><dt>cogito-agent 加入記憶後的成本中位數，兩邊都是 5/5 通過</dt><dd>−66%</dd></div>
     </dl>
-    <section class="modules section-pad" id="modules" aria-labelledby="modules-title">
-      <div class="section-heading"><h2 id="modules-title">把一套 Agent 系統拆成模組來看</h2><p>以我的開源專案 <a class="text-link" style="display:inline;padding:0" href="https://github.com/SIMPLYBOYS/cogito-agent" target="_blank" rel="noopener noreferrer">cogito-agent</a>（Go）為例。每個模組都附上設計、證據、限制和程式碼。</p></div>
-      <div id="module-list"></div>
-      <noscript><p>模組說明需要 JavaScript。也可以直接看 <a href="https://github.com/SIMPLYBOYS/cogito-agent">cogito-agent 的 GitHub</a>。</p></noscript>
+    <section class="range section-pad" id="range" aria-labelledby="range-title">
+      <div class="section-heading"><h2 id="range-title">我的專業範圍</h2><p>四個主力面向，兩個輔助面向。色塊是我在哪裡做過。點一列，看那個面向的做法和限制。</p></div>
+      <div id="range-chart"></div>
+      <noscript><p>專業範圍的內容需要 JavaScript。也可以直接看<a href="https://simplyboys.github.io/resume/">履歷</a>和 <a href="https://github.com/SIMPLYBOYS">GitHub</a>。</p></noscript>
     </section>
+    <section class="pages" id="pages" aria-label="四個主力面向"></section>
     <section class="works section-pad" id="works" aria-labelledby="works-title">
       <div class="section-heading"><h2 id="works-title">完整案例</h2><p>點開可以看設計方向、目前做到哪裡，以及關鍵取捨。影片是預錄的，不是即時執行。</p></div>
       <div class="project-grid" id="project-grid"></div>
@@ -89,12 +91,6 @@
         <li class="career-entry"><div class="career-period">2017.03 – 2018.09</div><div><h3>Wistron ITS</h3><p class="job-role">Full Stack Engineer</p><p>圍繞團隊的切割與文字辨識模型，為銀行申請表單建置辨識管線：高信心欄位直接寫入，低信心欄位送人工覆核。另外開發客服助理的聊天介面、對話流程與 ELK 檢索層。</p></div></li>
         <li class="career-entry"><div class="career-period">2008 – 2016</div><div><h3>EcrowdMedia（Readmoo）· Shuttle · Inventec</h3><p class="job-role">早期工作</p><p>Android 平板 BSP 與 Node.js OTA 更新服務、Nook 電子書閱讀器的嵌入式系統、多平台 Linux 驅動，以及 EPUB 閱讀器與 AES／RSA DRM。</p></div></li>
       </ol></details>
-      <div class="expertise"><h3>技術能力</h3><div class="expertise-grid">
-        <article><h4>AI 系統</h4><p>多 Agent 協作、Agentic RAG、Text2SQL、文件管線、ReAct 迴圈、人工核准、沙箱執行、MCP 整合。</p></article>
-        <article><h4>後端與資料</h4><p>Python／FastAPI、TypeScript／NestJS、Go；REST、gRPC、WebSocket、SSE；PostgreSQL、MySQL、Redis、BigQuery；事件驅動的資料匯入。</p></article>
-        <article><h4>雲端與維運</h4><p>AWS、GCP、Kubernetes、Terraform、CI/CD；OpenTelemetry、Jaeger、Prometheus、Grafana、Loki、PagerDuty。</p></article>
-        <article><h4>前端與 Web3</h4><p>React、React Native、Vue.js；Ethereum、Bitcoin、Polkadot、Stellar、DeFi 協定、The Graph、零知識證明。</p></article>
-      </div></div>
       <p class="career-source">依<a data-resume-link href="https://simplyboys.github.io/resume/" target="_blank" rel="noopener noreferrer">公開履歷</a>整理，2026-12-20 同步。</p>
     </section>
     <section class="principles section-pad" aria-labelledby="principles-title"><h2 id="principles-title">我怎麼做決定</h2><div class="principle-grid"><article><h3>模型提議，程式碼決定</h3><p>模型可以被騙，所以執行權不放在模型手上。付款、刪除和查詢都要先通過確定性的規則。</p></article><article><h3>結論要附上依據</h3><p>數字寫明樣本數和條件。樣本不夠就繼續補，不把初步觀察當成結論。</p></article><article><h3>限制寫在旁邊</h3><p>分清楚已完成、實測過和還在規劃的部分，讓看的人自己判斷。</p></article></div></section>
@@ -126,6 +122,7 @@
   </main>
   <footer><a class="brand" href="#top">Aaron Chou</a><a class="credits-link" href="/credits.html">影像與素材出處</a><span>© <span id="year"></span> <span data-profile-name>Aaron Chou</span></span><a href="#top">回到頂端 ↑</a></footer>
   <dialog id="project-dialog" aria-labelledby="dialog-title"><div class="dialog-shell"><button class="dialog-close" type="button" aria-label="關閉作品詳情">×</button><p class="eyebrow" id="dialog-kicker"></p><h2 id="dialog-title"></h2><p class="project-status" id="dialog-status"></p><img id="dialog-image" alt="" hidden><p class="dialog-question" id="dialog-question"></p><div id="dialog-links" class="dialog-links"></div><p class="editor-note" id="dialog-link-note">Demo／程式碼連結尚未公開；待實作完成後補上。</p><h3>設計方向</h3><p id="dialog-approach"></p><h3>目前可以看到什麼</h3><p id="dialog-evidence"></p><h3>關鍵取捨</h3><ul id="dialog-decisions"></ul><a href="/credits.html" class="editor-note">查看封面與影片素材出處 ↗</a></div></dialog>
+  <dialog id="facet-dialog" aria-labelledby="facet-title"><div class="facet-bar"><div class="facet-tabs" id="facet-tabs" role="group" aria-label="切換面向"></div><button class="facet-close" type="button" aria-label="關閉">×</button></div><div class="facet-body"><h2 id="facet-title"></h2><p id="facet-lead"></p><p id="facet-stack"></p><div id="facet-items"></div></div></dialog>
   <dialog id="film-dialog" aria-labelledby="film-title"><div class="dialog-shell"><button id="close-film" class="dialog-close" type="button" aria-label="關閉完整影像">×</button><p class="eyebrow">FROM THE KIYOCHIKA COLLECTION</p><h2 id="film-title">今戸夏月</h2><video id="full-film" controls playsinline muted preload="none" poster="/assets/imado-film-poster.png"></video><p>AI 重繪・非原作。此影像來自清親遊戲專案，以小林清親的畫作為起始幀，由 Google Flow 生成。</p><a id="full-film-credit" class="text-link" href="/credits.html#film-70">原畫出處、模型與重繪差異 ↗</a></div></dialog>
 </body>
 </html>

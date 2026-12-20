@@ -3,7 +3,7 @@ import { chromium } from 'playwright';
 import assert from 'node:assert/strict';
 import { films } from './public/films.js';
 import { projects } from './public/content.js';
-import { modules } from './public/modules.js';
+import { employers, facets } from './public/facets.js';
 
 const TMP = process.env.SHOT_DIR || '/tmp';
 const browser = await chromium.launch({ headless: true });
@@ -15,7 +15,6 @@ try {
   await page.locator('.project-card').first().waitFor();
   assert.equal(await page.locator('.project-card').count(), projects.length);
   assert.equal(await page.locator('#career .career-entry').count(), 7);
-  assert.equal(await page.locator('.expertise-grid article').count(), 4);
   for (const link of await page.locator('[data-resume-link]').all()) {
     assert.equal(await link.getAttribute('href'), 'https://simplyboys.github.io/resume/');
   }
@@ -26,17 +25,57 @@ try {
   assert.equal(await page.locator('#project-grid .project-card').count(), 4);
   assert.equal(await page.locator('#ukiyoe-grid .project-card').count(), 5);
   assert.equal(await page.locator('#intro-video').getAttribute('src'), null, 'Film must not load before it is in view');
-  assert.equal(await page.locator('.module').count(), modules.length);
+  // 專業範圍：每列對得上公司欄位，點開是那個面向的細節。
+  assert.equal(await page.locator('.range-row').count(), facets.length);
+  for (const facet of facets) {
+    for (const name of facet.at) assert.ok(employers.some(([employer]) => employer === name), `${facet.id}: ${name}`);
+    const row = page.locator(`.range-row[href="#facet-${facet.id}"]`);
+    assert.equal(await row.locator('.done').count(), facet.at.length);
+    await row.click();
+    await page.waitForFunction((title) => document.querySelector('#facet-dialog').open && document.querySelector('#facet-title').textContent === title, facet.title);
+    assert.equal(await page.locator('#facet-dialog .module').count(), facet.items.length);
+    await page.keyboard.press('Escape');
+    await page.waitForFunction(() => !location.hash && !document.body.classList.contains('dialog-open'));
+    assert.equal(await row.evaluate((element) => element === document.activeElement), true);
+  }
+  // 資料流：捲到才動、說明會換、可以暫停。
+  await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
+  await page.waitForFunction(() => document.querySelector('#hero-flow .packets circle')?.getAttribute('cx'));
+  const firstNote = await page.locator('#hero-flow .flow-note').textContent();
+  await page.waitForFunction((note) => document.querySelector('#hero-flow .flow-note').textContent !== note, firstNote);
+  await page.locator('#hero-flow [data-flow-toggle]').click();
+  assert.equal(await page.locator('.flow.running').count(), 0);
+  await page.locator('#hero-flow [data-flow-toggle]').click();
+  assert.equal(await page.locator('#hero-flow.running').count(), 1);
+  // 翻頁：每個頁籤翻到對應的一頁，只有那一頁可以操作、只有那張圖在動。
+  const core = facets.filter((facet) => facet.core);
+  assert.equal(await page.locator('.pages.flip .page').count(), core.length);
+  for (const index of [...core.keys(), 0]) {
+    await page.locator('.pages-nav button').nth(index).click({ force: true });
+    await page.waitForFunction((i) => [...document.querySelectorAll('.page')].every((item, n) => item.inert === (n !== i) && item.classList.contains('turned') === (n < i) && item.querySelector('.flow').classList.contains('running') === (n === i)), index);
+  }
+  for (const [index, facet] of core.entries()) {
+    await page.locator('.pages-nav button').nth(index).click();
+    await page.waitForFunction((i) => !document.querySelectorAll('.page')[i].inert, index);
+    await page.locator('.page').nth(index).locator('.button').click();
+    await page.waitForFunction((title) => document.querySelector('#facet-title').textContent === title, facet.title);
+    assert.equal(await page.locator('.flow.running').count(), 0, 'Diagrams stop behind the dialog');
+    await page.keyboard.press('Escape');
+    await page.waitForFunction(() => !document.querySelector('#facet-dialog').open && !location.hash);
+  }
   for (const link of await page.locator('.system-map a').all()) {
     const hash = await link.getAttribute('href');
-    assert.equal(await page.locator(hash).count(), 1, `System map target ${hash}`);
     await link.click();
-    await page.waitForFunction((id) => document.querySelector(id).open, hash);
+    await page.waitForFunction((id) => document.querySelector(id)?.open, hash);
     await page.waitForFunction((id) => { const box = document.querySelector(id).getBoundingClientRect(); return box.top < innerHeight && box.bottom > 0; }, hash);
+    await page.keyboard.press('Escape');
+    await page.waitForFunction(() => !location.hash);
   }
   await page.goto('http://127.0.0.1:4173/#module-eval');
   await page.reload();
-  await page.waitForFunction(() => document.querySelector('#module-eval').open);
+  await page.waitForFunction(() => document.querySelector('#module-eval')?.open && document.querySelector('#facet-dialog').open);
+  await page.locator('#facet-tabs a').nth(3).click();
+  await page.waitForFunction((title) => document.querySelector('#facet-title').textContent === title, facets[3].title);
   await page.goto('http://127.0.0.1:4173/');
   await page.screenshot({ path: `${TMP}/agent-portfolio-intro.png` });
   await page.locator('.cinema').evaluate((el) => el.scrollIntoView({ behavior: 'instant' }));
@@ -164,6 +203,11 @@ try {
   for (const width of [360, 390, 768, 1024, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, `Overflow at ${width}px`);
+    await page.goto(`http://127.0.0.1:4173/#facet-${facets[width % facets.length].id}`);
+    await page.waitForFunction(() => document.querySelector('#facet-dialog').open);
+    assert.equal(await page.locator('#facet-dialog').evaluate((element) => element.scrollWidth <= element.clientWidth), true, `Facet dialog overflow at ${width}px`);
+    await page.keyboard.press('Escape');
+    await page.waitForFunction(() => !location.hash);
     await cogitoCard.click();
     await page.locator('#gallery-image').evaluate(img => img.decode());
     assert.equal(await page.locator('#project-dialog').evaluate(element => element.scrollWidth <= element.clientWidth), true, `Cogito dialog overflow at ${width}px`);
@@ -190,7 +234,7 @@ try {
       await page.keyboard.press('Escape');
     }
   }
-  for (const path of ['/', '/styles.css', '/cinema.css', '/career.css', '/app.js', '/content.js', '/modules.js', '/engineering.css', '/ukiyoe.js', '/cinema.js', '/credits.html', '/favicon.svg']) {
+  for (const path of ['/', '/styles.css', '/cinema.css', '/career.css', '/app.js', '/content.js', '/modules.js', '/facets.js', '/flow.js', '/pages.js', '/facets.css', '/engineering.css', '/ukiyoe.js', '/cinema.js', '/credits.html', '/favicon.svg']) {
     assert.equal((await page.request.get(`http://127.0.0.1:4173${path}`)).status(), 200);
   }
   for (const path of ['/.env', '/README.md', '/%2e%2e%2f.env']) {
@@ -208,6 +252,10 @@ try {
   reduced.on('request', (request) => { if (request.url().endsWith('.mp4')) movieRequests.push(request.url()); });
   await reduced.goto('http://127.0.0.1:4173');
   await reduced.waitForFunction(() => document.querySelector('#motion-toggle').disabled);
+  assert.equal(await reduced.locator('.pages.flip').count(), 0, 'Reduced motion keeps the pages as a plain list');
+  assert.equal(await reduced.locator('.page').evaluateAll((pages) => pages.every((item) => !item.inert && getComputedStyle(item).transform === 'none')), true);
+  assert.equal(await reduced.locator('.flow.running').count(), 0);
+  assert.equal(await reduced.locator('[data-flow-toggle]:visible').count(), 0);
   await reduced.locator('.cinema').scrollIntoViewIfNeeded();
   assert.equal(await reduced.locator('#intro-video').getAttribute('src'), null);
   assert.equal(movieRequests.length, 0);
@@ -284,7 +332,7 @@ try {
   assert.equal(await failed.locator('#gallery-image').isVisible(), true);
   await failed.close();
   assert.deepEqual(errors, []);
-  console.log('PASS: resume, 8 modules, system map links, 9 projects, Cogito + Pixel Office media, 3 dashboard images, per-project credits, mobile layout, close cleanup, reduced-motion no-fetch, media fallback, 10 intro films, shuffle, 360–1440px, byte ranges, no page errors.');
+  console.log('PASS: resume, 6 facets, data-flow animation, page turns, deep links, 9 projects, Cogito + Pixel Office media, 3 dashboard images, per-project credits, mobile layout, close cleanup, reduced-motion no-fetch, media fallback, 10 intro films, shuffle, 360–1440px, byte ranges, no page errors.');
   console.log(`Screenshots: ${TMP}/agent-portfolio-desktop.png, ${TMP}/agent-portfolio-mobile.png`);
 } finally {
   await browser.close();
