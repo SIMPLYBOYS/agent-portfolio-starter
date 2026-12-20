@@ -12,13 +12,6 @@ function stopPreviews() {
   for (const video of previews) { video.pause(); video.hidden = true; }
 }
 
-export function clearPreviews() {
-  stopPreviews();
-  visibility.disconnect();
-  for (const video of previews) { video.removeAttribute('src'); video.load(); }
-  previews.clear();
-}
-
 export function attachPreview(card, source) {
   const video = document.createElement('video');
   video.className = 'project-preview';

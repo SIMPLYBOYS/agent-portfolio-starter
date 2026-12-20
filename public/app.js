@@ -1,6 +1,7 @@
 import { profile, projects } from './content.js';
+import { modules } from './modules.js';
 import { setupCinema } from './cinema.js';
-import { attachPreview, clearPreviews, renderProjectMedia, renderProjectGallery, stopProjectMedia } from './project-media.js';
+import { attachPreview, renderProjectMedia, renderProjectGallery, stopProjectMedia } from './project-media.js';
 
 const $ = (selector) => document.querySelector(selector);
 const create = (tag, className, text) => {
@@ -55,10 +56,8 @@ function makeArt(project) {
   return art;
 }
 
-function renderProjects(filter = 'all') {
-  clearPreviews();
-  const selected = projects.filter((project) => filter === 'all' || project.category === filter);
-  $('#project-grid').replaceChildren(...selected.map((project) => {
+function renderProjects(grid, selected) {
+  grid.replaceChildren(...selected.map((project) => {
     const card = create('button', 'project-card');
     card.type = 'button';
     card.dataset.open = project.id;
@@ -71,7 +70,39 @@ function renderProjects(filter = 'all') {
     if (safeURL(project.preview)) attachPreview(card, safeURL(project.preview));
     return card;
   }));
-  $('#work-count').textContent = `${String(selected.length).padStart(2, '0')} WORKS`;
+}
+
+function renderModules() {
+  $('#module-list').replaceChildren(...modules.map((module, index) => {
+    const item = create('details', module.planned ? 'module planned' : 'module');
+    item.id = `module-${module.id}`;
+    item.open = index === 0;
+    const summary = create('summary');
+    const name = create('div');
+    name.append(create('h3', '', module.title), create('p', 'module-problem', module.problem));
+    const key = create('div', 'module-key', module.key);
+    key.append(create('small', '', module.keyNote));
+    summary.append(name, key);
+    const body = create('div', 'module-body');
+    for (const [label, text] of [[module.planned ? '計畫' : '設計', module.design], ['證據', module.evidence], ['限制', module.limits]]) {
+      const field = create('div');
+      field.append(create('h4', '', label), create('p', '', text));
+      body.append(field);
+    }
+    const code = create('div', 'module-code');
+    for (const link of module.links) addLink(code, link.label, link.href);
+    body.append(code);
+    item.append(summary, body);
+    return item;
+  }));
+}
+
+// 系統圖的連結指到 <details>；瀏覽器不會自己展開它，模組又是 JS 產生的，所以這裡補展開和捲動。
+function openLinkedModule() {
+  const target = location.hash.startsWith('#module-') && document.getElementById(location.hash.slice(1));
+  if (!target) return;
+  target.open = true;
+  target.scrollIntoView();
 }
 
 const dialog = $('#project-dialog');
@@ -123,13 +154,6 @@ dialog.addEventListener('close', () => {
   document.dispatchEvent(new Event('dialogchange'));
   if (previousFocus?.isConnected) previousFocus.focus();
 });
-document.querySelectorAll('[data-filter]').forEach((button) => {
-  button.addEventListener('click', () => {
-    document.querySelectorAll('[data-filter]').forEach((item) => item.setAttribute('aria-pressed', String(item === button)));
-    renderProjects(button.dataset.filter);
-  });
-});
-
 $('#year').textContent = new Date().getFullYear();
 document.querySelectorAll('[data-profile-name]').forEach((element) => { element.textContent = profile.name; });
 document.querySelectorAll('[data-profile-role]').forEach((element) => { element.textContent = profile.role; });
@@ -138,7 +162,6 @@ document.querySelectorAll('[data-resume-link]').forEach((element) => {
   if (url) element.href = url;
   else element.hidden = true;
 });
-document.title = `${profile.brand} — 浮世・造境`;
 const contacts = $('#contact-links');
 if (profile.email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(profile.email)) {
   const email = create('a', '', 'Email ↗');
@@ -151,5 +174,11 @@ addLink(contacts, '履歷', profile.resume);
 addLink(contacts, 'Cake', profile.careerProfile);
 $('#contact-placeholder').hidden = contacts.childElementCount > 0;
 
-renderProjects();
+renderProjects($('#project-grid'), projects.filter((project) => project.category !== 'ukiyoe'));
+renderProjects($('#ukiyoe-grid'), projects.filter((project) => project.category === 'ukiyoe'));
+renderModules();
+openLinkedModule();
+addEventListener('hashchange', openLinkedModule);
+// 網址沒變時不會觸發 hashchange：收合後再點同一個框也要能打開。
+$('.system-map').addEventListener('click', () => setTimeout(openLinkedModule));
 setupCinema({ films: profile.introFilms.filter((film) => safeURL(film.video) && safeURL(film.poster)) });

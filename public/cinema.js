@@ -9,7 +9,7 @@ export function setupCinema({ films }) {
   const fullFilm = document.querySelector('#full-film');
   const preference = matchMedia('(prefers-reduced-motion: reduce)');
   let manuallyPaused = false;
-  let inView = true;
+  let inView = false; // 影片區在頁面後段，捲到才載入。
   let unavailable = false;
   let attempt = 0;
   const queue = createFilmQueue(films);
@@ -46,7 +46,7 @@ export function setupCinema({ films }) {
     button.textContent = paused || unavailable ? '▷' : 'Ⅱ';
     button.setAttribute('aria-pressed', String(paused));
     button.disabled = preference.matches || !videoURL;
-    button.setAttribute('aria-label', preference.matches ? '已依系統設定減少動畫' : unavailable ? '重新播放開場影片' : paused ? '播放開場影片' : '暫停開場影片');
+    button.setAttribute('aria-label', preference.matches ? '已依系統設定減少動畫' : unavailable ? '重新播放動態版畫' : paused ? '播放動態版畫' : '暫停動態版畫');
     if (paused || suspended || unavailable || !videoURL) {
       video.pause();
       if (preference.matches || unavailable || !videoURL) video.hidden = true;

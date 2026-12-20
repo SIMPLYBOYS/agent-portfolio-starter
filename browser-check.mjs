@@ -3,7 +3,9 @@ import { chromium } from 'playwright';
 import assert from 'node:assert/strict';
 import { films } from './public/films.js';
 import { projects } from './public/content.js';
+import { modules } from './public/modules.js';
 
+const TMP = process.env.SHOT_DIR || '/tmp';
 const browser = await chromium.launch({ headless: true });
 try {
   const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
@@ -11,7 +13,7 @@ try {
   page.on('pageerror', (error) => errors.push(error.message));
   await page.goto('http://127.0.0.1:4173');
   await page.locator('.project-card').first().waitFor();
-  assert.equal(await page.locator('.project-card').count(), 10);
+  assert.equal(await page.locator('.project-card').count(), projects.length);
   assert.equal(await page.locator('#career .career-entry').count(), 7);
   assert.equal(await page.locator('.expertise-grid article').count(), 4);
   for (const link of await page.locator('[data-resume-link]').all()) {
@@ -20,7 +22,24 @@ try {
   await page.locator('#earlier-career summary').click();
   assert.equal(await page.locator('#earlier-career').getAttribute('open'), '');
   await page.locator('#earlier-career summary').click();
-  await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
+  // 工程內容在前、浮世繪在後；影片捲到才載入。
+  assert.equal(await page.locator('#project-grid .project-card').count(), 4);
+  assert.equal(await page.locator('#ukiyoe-grid .project-card').count(), 5);
+  assert.equal(await page.locator('#intro-video').getAttribute('src'), null, 'Film must not load before it is in view');
+  assert.equal(await page.locator('.module').count(), modules.length);
+  for (const link of await page.locator('.system-map a').all()) {
+    const hash = await link.getAttribute('href');
+    assert.equal(await page.locator(hash).count(), 1, `System map target ${hash}`);
+    await link.click();
+    await page.waitForFunction((id) => document.querySelector(id).open, hash);
+    await page.waitForFunction((id) => { const box = document.querySelector(id).getBoundingClientRect(); return box.top < innerHeight && box.bottom > 0; }, hash);
+  }
+  await page.goto('http://127.0.0.1:4173/#module-eval');
+  await page.reload();
+  await page.waitForFunction(() => document.querySelector('#module-eval').open);
+  await page.goto('http://127.0.0.1:4173/');
+  await page.screenshot({ path: `${TMP}/agent-portfolio-intro.png` });
+  await page.locator('.cinema').evaluate((el) => el.scrollIntoView({ behavior: 'instant' }));
   await page.waitForFunction(() => {
     const video = document.querySelector('#intro-video');
     return video.currentTime > 0 && !video.paused;
@@ -34,18 +53,16 @@ try {
   await page.locator('.project-art img').evaluateAll(async (images) => {
     await Promise.all(images.map((image) => { image.loading = 'eager'; return image.decode(); }));
   });
-  await page.screenshot({ path: '/tmp/agent-portfolio-cinema-hero.png' });
-  await page.screenshot({ path: '/tmp/agent-portfolio-desktop.png', fullPage: true });
-  for (const category of ['ukiyoe', 'agent', 'experience', 'research']) {
-    await page.locator(`[data-filter="${category}"]`).click();
-    assert.equal(await page.locator('.project-card').count(), projects.filter(project => project.category === category).length);
-    await page.locator('.project-card').first().click();
+  await page.screenshot({ path: `${TMP}/agent-portfolio-cinema-hero.png` });
+  await page.screenshot({ path: `${TMP}/agent-portfolio-desktop.png`, fullPage: true });
+  for (const grid of ['#project-grid', '#ukiyoe-grid']) {
+    const card = page.locator(`${grid} .project-card`).first();
+    await card.click();
     assert.equal(await page.locator('#project-dialog').evaluate((element) => element.open), true);
     await page.keyboard.press('Escape');
     assert.equal(await page.locator('#project-dialog').evaluate((element) => element.open), false);
-    assert.equal(await page.locator('.project-card').first().evaluate((element) => element === document.activeElement), true);
+    assert.equal(await card.evaluate((element) => element === document.activeElement), true);
   }
-  await page.locator('[data-filter="all"]').click();
   for (const id of ['cogito-agent', 'immerse']) {
     await page.locator(`.project-card[data-open="${id}"]`).click();
     assert.equal(await page.locator('#dialog-links a').count(), id === 'cogito-agent' ? 5 : 2);
@@ -87,9 +104,9 @@ try {
     const dialogBox = button.closest('dialog').getBoundingClientRect();
     return box.top >= dialogBox.top && box.bottom <= dialogBox.bottom;
   }), true, 'Close control stays visible while scrolling the media');
-  await page.screenshot({ path: '/tmp/agent-portfolio-pixel-office-desktop.png' });
+  await page.screenshot({ path: `${TMP}/agent-portfolio-pixel-office-desktop.png` });
   await page.keyboard.press('Escape');
-  assert.equal(await page.locator('#project-video').getAttribute('src'), null);
+  await page.waitForFunction(() => !document.querySelector('#project-video').hasAttribute('src')); // close 事件晚一拍
   await page.locator('[data-open="immerse"]').click();
   assert.equal(await page.locator('#project-media').isVisible(), false);
   assert.equal(await page.locator('#project-video').count(), 0);
@@ -113,7 +130,7 @@ try {
   await page.locator('#project-video').evaluate(video => { video.pause(); video.currentTime = 12; });
   await page.waitForFunction(() => !document.querySelector('#project-video').seeking);
   await page.locator('#project-media').scrollIntoViewIfNeeded();
-  await page.screenshot({ path: '/tmp/agent-portfolio-cogito-video.png' });
+  await page.screenshot({ path: `${TMP}/agent-portfolio-cogito-video.png` });
   for (const [i, name] of ['runs', 'metrics', 'policy'].entries()) {
     await page.locator('.gallery-choices button').nth(i).click();
     await page.locator('#gallery-image').evaluate(img => img.decode());
@@ -121,9 +138,9 @@ try {
     assert.equal(await page.locator('.gallery-choices button[aria-pressed="true"]').count(), 1);
   }
   await page.locator('#project-gallery').scrollIntoViewIfNeeded();
-  await page.screenshot({ path: '/tmp/agent-portfolio-cogito-desktop.png' });
+  await page.screenshot({ path: `${TMP}/agent-portfolio-cogito-desktop.png` });
   await page.keyboard.press('Escape');
-  assert.equal(await page.locator('#project-video').getAttribute('src'), null);
+  await page.waitForFunction(() => !document.querySelector('#project-video').hasAttribute('src')); // close 事件晚一拍
   await officeCard.click();
   assert.equal(await page.locator('#project-gallery').isVisible(), false);
   assert.equal(await page.locator('#gallery-image').count(), 0);
@@ -152,7 +169,7 @@ try {
     assert.equal(await page.locator('#project-dialog').evaluate(element => element.scrollWidth <= element.clientWidth), true, `Cogito dialog overflow at ${width}px`);
     if (width === 390) {
       await page.locator('#project-gallery').scrollIntoViewIfNeeded();
-      await page.screenshot({ path: '/tmp/agent-portfolio-cogito-mobile.png' });
+      await page.screenshot({ path: `${TMP}/agent-portfolio-cogito-mobile.png` });
     }
     await page.keyboard.press('Escape');
     if (width === 390) {
@@ -160,8 +177,8 @@ try {
       await page.locator('.project-art img').evaluateAll(async (images) => {
         await Promise.all(images.map((image) => { image.loading = 'eager'; return image.decode(); }));
       });
-      await page.screenshot({ path: '/tmp/agent-portfolio-cinema-mobile-hero.png' });
-      await page.screenshot({ path: '/tmp/agent-portfolio-mobile.png', fullPage: true });
+      await page.screenshot({ path: `${TMP}/agent-portfolio-cinema-mobile-hero.png` });
+      await page.screenshot({ path: `${TMP}/agent-portfolio-mobile.png`, fullPage: true });
       await page.locator('[data-open="kiyochika"]').first().click();
       assert.equal(await page.locator('#project-dialog').evaluate((element) => element.scrollWidth <= element.clientWidth), true);
       await page.locator('#project-dialog .dialog-close').click();
@@ -169,11 +186,11 @@ try {
       await page.locator('.media-choices button').nth(1).click();
       assert.equal(await page.locator('#project-dialog').evaluate(element => element.scrollWidth <= element.clientWidth), true);
       await page.locator('#project-media').scrollIntoViewIfNeeded();
-      await page.screenshot({ path: '/tmp/agent-portfolio-pixel-office-mobile.png' });
+      await page.screenshot({ path: `${TMP}/agent-portfolio-pixel-office-mobile.png` });
       await page.keyboard.press('Escape');
     }
   }
-  for (const path of ['/', '/styles.css', '/cinema.css', '/career.css', '/app.js', '/content.js', '/ukiyoe.js', '/cinema.js', '/credits.html', '/favicon.svg']) {
+  for (const path of ['/', '/styles.css', '/cinema.css', '/career.css', '/app.js', '/content.js', '/modules.js', '/engineering.css', '/ukiyoe.js', '/cinema.js', '/credits.html', '/favicon.svg']) {
     assert.equal((await page.request.get(`http://127.0.0.1:4173${path}`)).status(), 200);
   }
   for (const path of ['/.env', '/README.md', '/%2e%2e%2f.env']) {
@@ -191,6 +208,7 @@ try {
   reduced.on('request', (request) => { if (request.url().endsWith('.mp4')) movieRequests.push(request.url()); });
   await reduced.goto('http://127.0.0.1:4173');
   await reduced.waitForFunction(() => document.querySelector('#motion-toggle').disabled);
+  await reduced.locator('.cinema').scrollIntoViewIfNeeded();
   assert.equal(await reduced.locator('#intro-video').getAttribute('src'), null);
   assert.equal(movieRequests.length, 0);
   const seen = new Set();
@@ -246,9 +264,10 @@ try {
   const failed = await browser.newPage();
   await failed.route('**/*.mp4', (route) => route.abort());
   await failed.goto('http://127.0.0.1:4173');
+  await failed.locator('.cinema').evaluate((el) => el.scrollIntoView({ behavior: 'instant' }));
   await failed.waitForFunction(() => document.querySelector('#film-status').textContent.includes('靜態預覽'));
   assert.equal(await failed.locator('#hero-poster').isVisible(), true);
-  assert.equal(await failed.locator('.project-card').count(), 10);
+  assert.equal(await failed.locator('.project-card').count(), projects.length);
   await failed.locator('[data-open="pixel-office"]').hover();
   await failed.waitForFunction(() => Boolean(document.querySelector('[data-open="pixel-office"] .project-preview').error));
   assert.equal(await failed.locator('[data-open="pixel-office"] .project-preview').isVisible(), false);
@@ -265,8 +284,8 @@ try {
   assert.equal(await failed.locator('#gallery-image').isVisible(), true);
   await failed.close();
   assert.deepEqual(errors, []);
-  console.log('PASS: resume, 10 projects, Cogito + Pixel Office media, 3 dashboard images, per-project credits, mobile layout, close cleanup, reduced-motion no-fetch, media fallback, 10 intro films, shuffle, 360–1440px, byte ranges, no page errors.');
-  console.log('Screenshots: /tmp/agent-portfolio-desktop.png, /tmp/agent-portfolio-mobile.png');
+  console.log('PASS: resume, 8 modules, system map links, 9 projects, Cogito + Pixel Office media, 3 dashboard images, per-project credits, mobile layout, close cleanup, reduced-motion no-fetch, media fallback, 10 intro films, shuffle, 360–1440px, byte ranges, no page errors.');
+  console.log(`Screenshots: ${TMP}/agent-portfolio-desktop.png, ${TMP}/agent-portfolio-mobile.png`);
 } finally {
   await browser.close();
 }
