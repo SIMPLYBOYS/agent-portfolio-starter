@@ -88,6 +88,7 @@ function renderRange() {
   $('#range-chart').replaceChildren(head, ...facets.map((facet) => {
     const row = create('a', facet.core ? 'range-row core' : 'range-row');
     row.href = `#facet-${facet.id}`;
+    row.style.setProperty('--gold', facet.color);
     const name = create('span', 'range-name');
     name.append(create('b', '', facet.title), create('small', '', facet.claim), create('span', 'visually-hidden', `，做過的地方：${facet.at.join('、')}`));
     row.append(name, ...employers.map(([employer]) => {
@@ -108,6 +109,7 @@ function renderPages() {
   stage.append(nav, ...core.map((facet, index) => {
     const page = create('article', 'page');
     page.style.zIndex = core.length - index;
+    page.style.setProperty('--gold', facet.color);
     const inner = create('div', 'page-inner');
     const copy = create('div', 'page-copy');
     const points = create('ul');
@@ -168,6 +170,7 @@ function route() {
   if (!facet) { if (facetDialog.open) facetDialog.close(); return; }
   if (facet !== shownFacet) {
     shownFacet = facet;
+    facetDialog.style.setProperty('--gold', facet.color);
     $('#facet-title').textContent = facet.title;
     $('#facet-lead').textContent = facet.lead;
     $('#facet-stack').textContent = `用過的技術：${facet.stack}`;
@@ -186,7 +189,9 @@ function route() {
     document.body.classList.add('dialog-open');
     document.dispatchEvent(new Event('dialogchange'));
   }
-  if (kind === 'facet') { facetDialog.scrollTop = 0; $('#facet-tabs [aria-current]').focus({ preventScroll: true }); return; }
+  const tab = $('#facet-tabs [aria-current]');
+  tab.scrollIntoView({ block: 'nearest', inline: 'center' }); // 手機上頁籤列會橫向捲動
+  if (kind === 'facet') { facetDialog.scrollTop = 0; tab.focus({ preventScroll: true }); return; }
   const target = document.getElementById(`module-${id}`);
   target.open = true;
   target.scrollIntoView({ block: 'start' });

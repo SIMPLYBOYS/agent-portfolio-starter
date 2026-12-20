@@ -25,6 +25,10 @@ try {
   assert.equal(await page.locator('#project-grid .project-card').count(), 4);
   assert.equal(await page.locator('#ukiyoe-grid .project-card').count(), 5);
   assert.equal(await page.locator('#intro-video').getAttribute('src'), null, 'Film must not load before it is in view');
+  // 主力面向的顏色各不相同，配白字都讀得清楚（WCAG AA 4.5）。
+  const luminance = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => (v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4)).reduce((sum, v, i) => sum + v * [.2126, .7152, .0722][i], 0);
+  for (const facet of facets) assert.ok(1.05 / (luminance(facet.color) + .05) >= 4.5, `${facet.id} contrast`);
+  assert.equal(new Set(facets.filter((facet) => facet.core).map((facet) => facet.color)).size, 4);
   // 專業範圍：每列對得上公司欄位，點開是那個面向的細節。
   assert.equal(await page.locator('.range-row').count(), facets.length);
   for (const facet of facets) {
@@ -206,6 +210,7 @@ try {
     await page.goto(`http://127.0.0.1:4173/#facet-${facets[width % facets.length].id}`);
     await page.waitForFunction(() => document.querySelector('#facet-dialog').open);
     assert.equal(await page.locator('#facet-dialog').evaluate((element) => element.scrollWidth <= element.clientWidth), true, `Facet dialog overflow at ${width}px`);
+    await page.waitForFunction(() => { const tab = document.querySelector('#facet-tabs [aria-current]').getBoundingClientRect(); const bar = document.querySelector('#facet-tabs').getBoundingClientRect(); return tab.left >= bar.left - 1 && tab.right <= bar.right + 1; });
     await page.keyboard.press('Escape');
     await page.waitForFunction(() => !location.hash);
     await cogitoCard.click();

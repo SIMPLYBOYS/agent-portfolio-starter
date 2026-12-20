@@ -9,9 +9,10 @@ export const employers = [
   ['Coolbitx', '2020–2023'], ['ewe', '2023–2024'], ['FIO', '2024–2026'], ['開源專案', '2026'],
 ];
 
+// color：取自浮世繪常見的顏料色，整個面向（圖、頁籤、架構圖、視窗）共用。紅色只留給「拒絕、終止」。
 export const facets = [
   {
-    id: 'agent', title: 'Agent 系統', core: true, at: ['FIO', '開源專案'],
+    id: 'agent', title: 'Agent 系統', color: '#17557f', core: true, at: ['FIO', '開源專案'],
     claim: '多 Agent 流程、工具與權限、記憶、評測',
     headline: '讓多個 Agent 一起工作，而且停得下來',
     lead: '在 FIO 設計碳權盡職調查的多 Agent 流程。離職後寫了開源的 cogito-agent，把權限、成本上限和評測做成可以查證的模組。',
@@ -57,7 +58,7 @@ export const facets = [
     ],
   },
   {
-    id: 'backend', title: '後端與資料', core: true, at: ['Wistron ITS', 'Bincentive', 'ElandFintech', 'Coolbitx', 'ewe', 'FIO'],
+    id: 'backend', title: '後端與資料', color: '#2f6b4f', core: true, at: ['Wistron ITS', 'Bincentive', 'ElandFintech', 'Coolbitx', 'ewe', 'FIO'],
     claim: 'API、文件管線、查詢安全、佇列',
     headline: '模型寫的 SQL，要先過六道檢查才能執行',
     lead: '從銀行表單辨識、鏈上付款通道到企業文件管線，我做的後端都要處理同一件事：資料來源不完全可信，流程會在中間失敗。',
@@ -126,7 +127,7 @@ export const facets = [
     ],
   },
   {
-    id: 'cloud', title: '雲端與維運', core: true, at: ['ElandFintech', 'Coolbitx', 'ewe', 'FIO'],
+    id: 'cloud', title: '雲端與維運', color: '#5e4b8b', core: true, at: ['ElandFintech', 'Coolbitx', 'ewe', 'FIO'],
     claim: '微服務、故障切換、監控告警、IaC',
     headline: '節點會壞，所以先想好壞了要切去哪裡',
     lead: '在 Coolbitx 帶四人團隊，把多鏈 API 平台拆成微服務，設計監控架構和告警規則，自己也輪值班。在 FIO 寫完全部的 Terraform。',
@@ -185,7 +186,7 @@ export const facets = [
     ],
   },
   {
-    id: 'web3', title: '區塊鏈與付款', core: true, at: ['ElandFintech', 'Coolbitx', 'ewe', '開源專案'],
+    id: 'web3', title: '區塊鏈與付款', color: '#8a5a00', core: true, at: ['ElandFintech', 'Coolbitx', 'ewe', '開源專案'],
     claim: '付款授權、合約事件、策略執行、代幣交易',
     headline: 'Agent 可以提議付款，但不能自己核准',
     lead: '從證券型代幣、硬體錢包到 DeFi 策略執行，最近把這些經驗用在 Agent 付款：誰能核准、誰能簽章、事後怎麼查證。',
@@ -257,7 +258,7 @@ export const facets = [
     ],
   },
   {
-    id: 'frontend', title: '前端介面', at: ['Wistron ITS', 'Bincentive', 'Coolbitx', 'FIO', '開源專案'],
+    id: 'frontend', title: '前端介面', color: '#4a6577', at: ['Wistron ITS', 'Bincentive', 'Coolbitx', 'FIO', '開源專案'],
     claim: '串流對話、維運台、交易員網頁、錢包 App',
     lead: '我做的前端多半是自己後端的最後一段：讓人看懂系統正在做什麼，並在需要時介入。',
     stack: 'Vue.js、React、React Native、TypeScript、D3.js、Highcharts',
@@ -269,7 +270,7 @@ export const facets = [
     ],
   },
   {
-    id: 'systems', title: '底層系統', at: ['早期工作'],
+    id: 'systems', title: '底層系統', color: '#4a6577', at: ['早期工作'],
     claim: 'Linux 驅動、BSP、OTA 更新、閱讀器 DRM',
     lead: '職涯從裝置端開始。這段經驗讓我習慣把失敗當成正常情況，先想好怎麼復原。',
     stack: 'C、Linux、Android、ARM、TI、Freescale、Node.js',

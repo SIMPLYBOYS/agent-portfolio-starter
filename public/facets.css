@@ -4,9 +4,10 @@
 /* 資料流 */
 .flow .tip path { fill: #5d7480; stroke: none; }
 .flow .tip.halt path { fill: var(--stop); }
-.flow rect { transition: fill .25s, stroke .25s; }
-.flow .on rect { fill: #cfe1ec; stroke: var(--gold); stroke-width: 2.4; }
-.flow .bad rect { fill: #f7ded9; stroke: var(--stop); stroke-width: 2.4; }
+.system-map a rect { stroke-width: 2.4; }
+.flow svg .on rect { fill: var(--gold); stroke: var(--gold); }
+.flow svg .bad rect { fill: var(--stop); stroke: var(--stop); }
+.flow svg .on text, .flow svg .bad text { fill: #fff; }
 .flow circle { fill: var(--gold); stroke: #fff; stroke-width: 2; }
 .flow circle.bad { fill: var(--stop); }
 .flow figcaption p { margin: 0; font-size: 14px; line-height: 1.7; color: var(--muted); }
@@ -14,8 +15,27 @@
 .flow-toggle { padding: 4px 0; font-size: 14px; color: var(--gold); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
 figcaption p .flow-toggle { margin-left: 14px; }
 
+/* 開場：深普魯士藍，線條與節點改亮 */
+.opening { padding-bottom: 72px; }
+.deep .site-header, .deep .opening { --bg: #0d2f49; --paper: #f3f8fb; --muted: #b5cad8; --line: #ffffff2e; --gold: #8fc4e6; --stop: #ff9c88; background: var(--bg); color: var(--paper); }
+.deep .opening .button { background: #f3f8fb; color: #0d2f49; }
+.deep .opening .button:hover { background: #cfe3f0; }
+.deep .system-map rect { fill: #123d5d; stroke: #6f95ae; }
+.deep .system-map a rect { stroke: var(--gold); }
+.deep .system-map a:hover rect, .deep .system-map a:focus-visible rect { fill: #1d557d; }
+.deep .system-map path { stroke: #86a9bf; }
+.deep .system-map path.halt { stroke: var(--stop); }
+.deep .system-map .tip path { fill: #86a9bf; stroke: none; }
+.deep .system-map .tip.halt path { fill: var(--stop); }
+.deep .system-map .stop rect { stroke: var(--stop); }
+.deep .system-map svg .on rect { fill: #f3f8fb; stroke: #f3f8fb; }
+.deep .system-map svg .on text { fill: #0d2f49; }
+.deep .system-map svg .bad rect { fill: #c23f2b; stroke: var(--stop); }
+.deep .system-map circle { fill: #ffd27a; stroke: #0d2f49; }
+.deep .system-map circle.bad { fill: var(--stop); }
+
 /* 專業範圍：列是面向，欄是依時間排列的公司 */
-.range { background: #fff; border-top: 1px solid var(--line); margin-top: 72px; }
+.range { background: #fff; border-top: 1px solid var(--line); }
 .range-head, .range-row { display: grid; grid-template-columns: minmax(250px, 1.1fr) repeat(8, minmax(0, .34fr)); align-items: center; }
 .range-head { padding-bottom: 12px; font-size: 13px; line-height: 1.5; font-weight: 600; }
 .range-head small { display: block; font-size: 12px; font-weight: 400; color: var(--muted); font-variant-numeric: tabular-nums; }
@@ -30,15 +50,14 @@ figcaption p .flow-toggle { margin-left: 14px; }
 .range-row:hover b, .range-row:focus-visible b { color: var(--gold); text-decoration: underline; text-underline-offset: 5px; }
 
 /* 翻頁：沒有 .flip 時就是上下排列 */
-.pages { --bar: 60px; background: #d5e0e7; }
-.pages-nav { display: flex; align-items: center; gap: 6px; height: var(--bar); padding: 0 7%; background: var(--gold); color: #fff; }
+.pages { --bar: 60px; background: #eef4f7; }
+.pages-nav { display: flex; align-items: center; gap: 6px; height: var(--bar); padding: 0 7%; background: var(--gold); color: #fff; transition: background .4s; }
 .pages-nav button { padding: 8px 14px; border-radius: 4px; font-size: 15px; color: #fff; cursor: pointer; white-space: nowrap; }
 .pages-nav button:hover { background: #ffffff24; }
 .pages-nav [aria-current] { background: #fff !important; color: var(--gold) !important; font-weight: 600; }
 .pages-nav button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .pages:not(.flip) .pages-nav { display: none; }
-.page { background: #fff; }
-.page:nth-child(odd) { background: #eef4f7; }
+.page { background: #eef4f7; background: color-mix(in srgb, var(--gold) 11%, #fff); }
 .page-inner { display: grid; grid-template-columns: minmax(0, .7fr) minmax(0, 1.3fr); gap: 5%; align-items: center; padding: 40px 7%; }
 .page h3 { margin: 0 0 18px; font-size: clamp(25px, 2.35vw, 38px); line-height: 1.4; font-weight: 600; letter-spacing: -.3px; }
 .page h3 span { display: inline-block; }
@@ -80,7 +99,7 @@ figcaption p .flow-toggle { margin-left: 14px; }
   .range-row i { height: 18px; }
 }
 @media (max-width: 720px) {
-  .range { margin-top: 48px; }
+  .opening { padding-bottom: 48px; }
   .range-head { font-size: 0; }
   .range-head small { font-size: 12px; }
   .range-to { display: none; }

@@ -25,6 +25,7 @@ export function setupPages(container) {
   function select(index) {
     if (index === current) return;
     current = index;
+    container.style.setProperty('--gold', pages[index].style.getPropertyValue('--gold')); // 頁籤列跟著換色
     pages.forEach((page, i) => { page.inert = flip && i !== index; });
     tabs.forEach((tab, i) => { if (i === index) tab.setAttribute('aria-current', 'true'); else tab.removeAttribute('aria-current'); });
     syncFlows();
